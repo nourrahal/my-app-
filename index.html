@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>تِـشرين's Journal & English Learning</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo&family=Amiri&family=Roboto&family=Scheherazade&family=Lateef&family=Almarai&family=Alfa+Slab+One&family=Montserrat&display=swap');
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0; padding: 0; background: #f0f0f0; color: #333;
+  }
+  header {
+    background: #3a86ff; color: white; padding: 15px; text-align: center; font-size: 1.7em;
+    font-family: 'Cairo', sans-serif;
+  }
+  nav {
+    display: flex; background: #264653;
+  }
+  nav button {
+    flex: 1; padding: 12px; border: none; background: #264653; color: white;
+    font-family: 'Cairo', sans-serif; cursor: pointer; font-size: 1.1em;
+    transition: background 0.3s;
+  }
+  nav button.active {
+    background: #2a9d8f;
+  }
+  main {
+    padding: 15px;
+  }
+  /* Tabs */
+  section {
+    display: none;
+  }
+  section.active {
+    display: block;
+  }
+  /* Journal */
+  #journal textarea {
+    width: 100%; height: 150px; font-size: 18px; padding: 10px;
+    font-family: 'Cairo', sans-serif;
+    border-radius: 8px; border: 1px solid #ccc;
+    resize: vertical;
+    background-color: white;
+  }
+  #journal .controls {
+    margin-top: 10px;
+  }
+  #journal select, #journal button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+  #journal #journalOutput {
+    margin-top: 20px; background: white; padding: 10px; border-radius: 8px; min-height: 100px;
+    white-space: pre-wrap;
+  }
+  /* Vocabulary */
+  #vocab ul {
+    list-style: none; padding: 0;
+  }
+  #vocab li {
+    background: white; margin-bottom: 8px; padding: 10px; border-radius: 6px;
+    font-family: 'Cairo', sans-serif;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  #vocab .pron {
+    color: #555; font-style: italic;
+  }
+  #vocab button {
+    background: #3a86ff; border: none; color: white; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer;
+  }
+  /* Saved words list */
+  #myWords {
+    margin-top: 20px;
+    background: #e0f7fa;
+    padding: 10px; border-radius: 8px; max-height: 200px; overflow-y: auto;
+    font-family: 'Cairo', sans-serif;
+  }
+  /* Grammar */
+  #grammar article {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-family: 'Cairo', sans-serif;
+  }
+  #grammar h4 {
+    margin-top: 0;
+    color: #264653;
+  }
+</style>
+</head>
+<body>
+
+<header>تِـشرين's Journal & English Learning</header>
+
+<nav>
+  <button id="btnJournal" class="active">اليوميات</button>
+  <button id="btnVocab">الكلمات</button>
+  <button id="btnGrammar">القواعد</button>
+</nav>
+
+<main>
+
+<!-- Journal Tab -->
+<section id="journal" class="active">
+  <textarea id="journalText" placeholder="اكتب يومياتك هنا..."></textarea>
+  <div class="controls">
+    حجم الخط: 
+    <button onclick="changeFontSize(-2)">-</button>
+    <button onclick="changeFontSize(2)">+</button>
+
+    نوع الخط: 
+    <select id="fontSelect" onchange="changeFont(this.value)">
+      <option value="'Cairo', sans-serif">Cairo (كـايرو)</option>
+      <option value="'Amiri', serif">Amiri (أميري)</option>
+      <option value="'Roboto', sans-serif">Roboto</option>
+      <option value="'Scheherazade', serif">Scheherazade (شهرزاد)</option>
+      <option value="'Lateef', cursive">Lateef (لطيف)</option>
+      <option value="'Almarai', sans-serif">Almarai (المراعي)</option>
+      <option value="'Alfa Slab One', cursive">Alfa Slab One</option>
+      <option value="'Montserrat', sans-serif">Montserrat</option>
+    </select>
+    <button onclick="saveJournal()">حفظ</button>
+  </div>
+  <div id="journalOutput"></div>
+</section>
+
+<!-- Vocabulary Tab -->
+<section id="vocab">
+  <h3>كلمات إنجليزية أساسية</h3>
+  <ul id="basicList"></ul>
+  <h4>كلماتي المحفوظة</h4>
+  <div id="myWords"></div>
+</section>
+
+<!-- Grammar Tab -->
+<section id="grammar">
+  <h3>قواعد اللغة الإنجليزية المهمة</h3>
+  <div id="grammarList"></div>
+</section>
+
+</main>
+
+<script>
+// Switch tabs
+const btnJournal = document.getElementById('btnJournal');
+const btnVocab = document.getElementById('btnVocab');
+const btnGrammar = document.getElementById('btnGrammar');
+const journalTab = document.getElementById('journal');
+const vocabTab = document.getElementById('vocab');
+const grammarTab = document.getElementById('grammar');
+
+btnJournal.onclick = () => {
+  setActiveTab('journal');
+};
+btnVocab.onclick = () => {
+  setActiveTab('vocab');
+};
+btnGrammar.onclick = () => {
+  setActiveTab('grammar');
+};
+
+function setActiveTab(tab) {
+  journalTab.classList.remove('active');
+  vocabTab.classList.remove('active');
+  grammarTab.classList.remove('active');
+  btnJournal.classList.remove('active');
+  btnVocab.classList.remove('active');
+  btnGrammar.classList.remove('active');
+
+  if (tab === 'journal') {
+    journalTab.classList.add('active');
+    btnJournal.classList.add('active');
+  } else if (tab === 'vocab') {
+    vocabTab.classList.add('active');
+    btnVocab.classList.add('active');
+  } else if (tab === 'grammar') {
+    grammarTab.classList.add('active');
+    btnGrammar.classList.add('active');
+  }
+}
+
+// Journal font size & family
+const journalText = document.getElementById('journalText');
+function changeFontSize(change) {
+  let style = window.getComputedStyle(journalText, null).getPropertyValue('font-size');
+  let currentSize = parseFloat(style);
+  let newSize = currentSize + change;
+  if(newSize >= 12 && newSize <= 40) {
+    journalText.style.fontSize = newSize + 'px';
+  }
+}
+function changeFont(font) {
+  journalText.style.fontFamily = font;
+}
+
+// Save and show journal
+const journalOutput = document.getElementById('journalOutput');
+function saveJournal() {
+  const content = journalText.value.trim();
+  if (!content) {
+    alert("يرجى كتابة شيء في اليوميات.");
+    return;
+  }
+  let saved = localStorage.getItem('journalEntries') || '[]';
+  let entries = JSON.parse(saved);
+  const entry = {
+    text: content,
+    fontSize: journalText.style.fontSize || '18px',
+    fontFamily: journalText.style.fontFamily || "'Cairo', sans-serif",
+    date: new Date().toLocaleString()
+  };
+  entries.push(entry);
+  localStorage.setItem('journalEntries', JSON.stringify(entries));
+  alert("تم حفظ اليوميات!");
+  displayJournal();
+  journalText.value = "";
+}
+
+// Display saved journals
+function displayJournal() {
+  let saved = localStorage.getItem('journalEntries') || '[]';
+  let entries = JSON.parse(saved);
+  if (entries.length === 0) {
+    journalOutput.innerHTML = "<i>لا توجد مداخل بعد.</i>";
+    return;
+  }
+  journalOutput.innerHTML = "";
+  entries.forEach(e => {
+    const div = document.createElement('div');
+    div.style.fontSize = e.fontSize;
+    div.style.fontFamily = e.fontFamily;
+    div.style.backgroundColor = '#fff';
+    div.style.padding = "8px";
+    div.style.marginBottom = "10px";
+    div.style.borderRadius = "8px";
+    div.style.whiteSpace = "pre-wrap";
+    div.innerHTML = `<b>${e.date}</b><br>${e.text}`;
+    journalOutput.appendChild(div);
+  });
+}
+
+// Vocabulary data sample with pronunciation (English word = Arabic letters with تشكيل)
+const basicWords = [
+  {en:"Food", ar:"طعام", pron:"فُود"},
+  {en:"Water", ar:"ماء", pron:"وُوتر"},
+  {en:"Hello", ar:"مرحبا", pron:"هِلّو"},
+  {en:"Thank you", ar:"شكراً", pron:"ثانك يُو"},
+  {en:"Please", ar:"من فضلك", pron:"بْلِيز"},
+  {en:"Good", ar:"جيد", pron:"جُود"},
+  {en:"Book", ar:"كتاب", pron:"بُك"},
+  {en:"Friend", ar:"صديق", pron:"فْرِند"},
+  {en:"Love", ar:"حب", pron:"لَف"},
+  {en:"Happy", ar:"سعيد", pron:"هَبي"}
+];
+
+// Display vocabulary list
+const basicList = document.getElementById('basicList');
+const myWordsDiv = document.getElementById('myWords');
+
+function displayBasicWords() {
+  basicList.innerHTML = "";
+  basicWords.forEach((w, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${w.en} - <b>${w.ar}</b> (<i>${w.pron}</i>)</span> <button onclick="saveWord(${i})">احفظ</button>`;
+    basicList.appendChild(li);
+  });
+}
+
+// Save vocabulary word
+function saveWord(index) {
+  let savedWords = localStorage.getItem('savedWords') || '[]';
+  let words = JSON.parse(savedWords);
+  const word = basicWords[index];
+  if (!words.find(w => w.en === word.en)) {
+    words.push(word);
+    localStorage.setItem('savedWords', JSON.stringify(words));
+    alert(`تم حفظ الكلمة "${word.en}".`);
+    displaySavedWords();
+  } else {
+    alert(`الكلمة "${word.en}" محفوظة مسبقاً.`);
+  }
+}
+
+// Display saved vocabulary
+function displaySavedWords() {
+  let savedWords = localStorage.getItem('savedWords') || '[]';
+  let words = JSON.parse(savedWords);
+  if (words.length === 0) {
+    myWordsDiv.innerHTML = "<i>لا توجد كلمات محفوظة.</i>";
+    return;
+  }
+  myWordsDiv.innerHTML = "";
+  words.forEach(w => {
+    const div = document.createElement('div');
+    div.style.padding = "5px";
+    div.style.borderBottom = "1px solid #ccc";
+    div.textContent = `${w.en} - ${w.ar} (${w.pron})`;
+    myWordsDiv.appendChild(div);
+  });
+}
+
+// Grammar list with Arabic explanations and examples
+const grammarRules = [
+  {
+    title: "المضارع البسيط (Present Simple)",
+    explanation: "يستخدم للتحدث عن الحقائق والعادات.",
+    example: "I eat breakfast every day. أنا أتناول الإفطار كل يوم."
+  },
+  {
+    title: "الماضي البسيط (Past Simple)",
+    explanation: "يستخدم للتحدث عن أحداث حدثت وانتهت في الماضي.",
+    example: "She visited Paris last year. هي زارت باريس السنة الماضية."
+  },
+  {
+    title: "المستقبل البسيط (Future Simple)",
+    explanation: "للتحدث عن أحداث ستحدث في المستقبل.",
+    example: "They will travel tomorrow. هم سيسافرون غداً."
+  },
+  {
+    title: "المضارع المستمر (Present Continuous)",
+    explanation: "للتحدث عن أفعال تحدث الآن.",
+    example: "He is reading a book. هو يقرأ كتاباً الآن."
+  },
+  {
+    title: "الأمر (Imperative)",
+    explanation: "يستخدم لإعطاء الأوامر والنصائح.",
+    example: "Please, sit down. من فضلك، اجلس."
+  }
+];
+
+const grammarList = document.getElementById('grammarList');
+
+function displayGrammar() {
+  grammarList.innerHTML = "";
+  grammarRules.forEach(rule => {
+    const article = document.createElement('article');
+    article.innerHTML = `<h4>${rule.title}</h4><p>${rule.explanation}</p><p><b>مثال:</b> ${rule.example}</p>`;
+    grammarList.appendChild(article);
+  });
+}
+
+// Initial display
+displayBasicWords();
+displaySavedWords();
+displayGrammar();
+displayJournal();
+
+</script>
+
+</body>
+</html>
